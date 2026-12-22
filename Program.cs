@@ -203,7 +203,7 @@ class Program
                         List<DnsRecord> currentDnsRecords = await cloudflareApi.MakeDnsRecordModelFromResponse(response);
 
                         // runs update logic for all records in this zone
-                        await cloudflareApi.UpdateRecordsIfNeeded(currentDnsRecords, recordsInThisZone, cloudflareConfig, ip, dryRun: cloudflareConfig.DryRun);
+                        await cloudflareApi.UpdateRecordsIfNeeded(zoneId, currentDnsRecords, recordsInThisZone, cloudflareConfig, ip, dryRun: cloudflareConfig.DryRun);
                     }
                     catch (System.Exception ex)
                     {

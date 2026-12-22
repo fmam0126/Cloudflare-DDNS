@@ -18,5 +18,5 @@ public interface ICloudflareApi
         bool proxied = true,
         bool privateRouting = true,
         string? comment = null);
-    Task UpdateRecordsIfNeeded(List<DnsRecord> dnsrecords, List<CloudflareConfigRecord> configRecords, CloudflareConfig cloudflareConfig, string currentIp, bool dryRun = true);
+    Task UpdateRecordsIfNeeded(string zoneId, List<DnsRecord> dnsrecords, List<CloudflareConfigRecord> configRecords, CloudflareConfig cloudflareConfig, string currentIp, bool dryRun = true);
 }

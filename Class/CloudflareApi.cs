@@ -130,6 +130,11 @@ public class CloudflareApi : ICloudflareApi
         bool privateRouting = true,
         string? comment = null)
     {
+        if (string.IsNullOrWhiteSpace(zoneId))
+            throw new ArgumentException("Zone ID is empty; cannot update DNS record.", nameof(zoneId));
+        if (string.IsNullOrWhiteSpace(recordId))
+            throw new ArgumentException($"Record ID is empty for {name}; cannot update DNS record.", nameof(recordId));
+
         _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiToken);
 
         var payload = new
@@ -171,6 +176,7 @@ public class CloudflareApi : ICloudflareApi
     /// <summary>
     /// Checks if the DNS records need to be updated with the current IP and updates them if necessary. If dryRun is true, it will only print the changes that would be made without actually making any API calls to update the records.
     /// </summary>
+    /// <param name="zoneId">The ID of the zone the DNS records belong to.</param>
     /// <param name="dnsrecords">The list of DNS records to check.</param>
     /// <param name="configRecords">The list of configuration records to compare against.</param>
     /// <param name="cloudflareConfig">The Cloudflare configuration.</param>
@@ -178,7 +184,7 @@ public class CloudflareApi : ICloudflareApi
     /// <param name="dryRun">Indicates whether to perform a dry run (print changes without updating).</param>
     /// <returns>A task representing the asynchronous operation.</returns>
     /// <exception cref="Exception">Thrown when an error occurs while updating DNS records.</exception>
-    public async Task UpdateRecordsIfNeeded(List<DnsRecord> dnsrecords, List<CloudflareConfigRecord> configRecords, CloudflareConfig cloudflareConfig, string currentIp, bool dryRun = true)
+    public async Task UpdateRecordsIfNeeded(string zoneId, List<DnsRecord> dnsrecords, List<CloudflareConfigRecord> configRecords, CloudflareConfig cloudflareConfig, string currentIp, bool dryRun = true)
     {
         foreach (var configRecord in configRecords)
         {
@@ -194,7 +200,7 @@ public class CloudflareApi : ICloudflareApi
                         Console.WriteLine($"Updating DNS record {matchingRecord.Name} to new IP {currentIp}");
                         try
                         {
-                            await UpdateDnsRecord(cloudflareConfig.ZoneId,
+                            await UpdateDnsRecord(zoneId,
                             cloudflareConfig.ApiToken,
                             matchingRecord.Id,
                             matchingRecord.Name,
